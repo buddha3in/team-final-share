@@ -35,6 +35,7 @@ import { TeamModal } from './components/TeamModal';
 import { SettingsModal } from './components/SettingsModal';
 import { HelpModal } from './components/HelpModal';
 import { ToastContainer } from './components/Toast';
+import { MobileBottomNav } from './components/MobileBottomNav';
 
 export default function App() {
   // State
@@ -43,6 +44,7 @@ export default function App() {
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'files' | 'team' | 'settings' | 'all-rooms'>('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [landingTargetRoom, setLandingTargetRoom] = useState<Room | null>(null);
   const [showLandingJoin, setShowLandingJoin] = useState(false);
 
@@ -317,14 +319,26 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] flex flex-row font-sans antialiased text-slate-900 selection:bg-teal-200 selection:text-teal-950">
-      {/* Fixed Left Sidebar (Matching Image 1 & 5) */}
+      {/* Sidebar (Desktop fixed + Mobile slide-over drawer) */}
       <Sidebar
         currentRoom={currentRoom}
         activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        onOpenCreateRoomModal={() => setShowCreateModal(true)}
-        onOpenHelpModal={() => setShowHelpModal(true)}
+        isOpenMobile={isMobileMenuOpen}
+        onCloseMobile={() => setIsMobileMenuOpen(false)}
+        onSelectTab={(tab) => {
+          handleSelectTab(tab);
+          setIsMobileMenuOpen(false);
+        }}
+        onOpenCreateRoomModal={() => {
+          setIsMobileMenuOpen(false);
+          setShowCreateModal(true);
+        }}
+        onOpenHelpModal={() => {
+          setIsMobileMenuOpen(false);
+          setShowHelpModal(true);
+        }}
         onLeaveRoom={() => {
+          setIsMobileMenuOpen(false);
           setActiveTab('all-rooms');
         }}
       />
@@ -351,13 +365,14 @@ export default function App() {
           onOpenKakaoShareModal={() => setShowKakaoModal(true)}
           onCopyRoomLink={handleCopyRoomLink}
           onOpenTeamModal={() => setShowTeamModal(true)}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           showSearchBar={true}
         />
 
-        {/* Dynamic View Body */}
-        <main className="flex-1 overflow-y-auto">
+        {/* Dynamic View Body (with bottom padding on mobile for MobileBottomNav) */}
+        <main className="flex-1 overflow-y-auto pb-24 md:pb-8">
           {activeTab === 'all-rooms' || !currentRoom ? (
             /* [화면 4] 과제 방 관리 목록 */
             <ProjectListView
@@ -390,6 +405,18 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <MobileBottomNav
+        currentRoom={currentRoom}
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          handleSelectTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+        onOpenCreateRoomModal={() => setShowCreateModal(true)}
+      />
 
       {/* Upload Modal (Matching Image 3) */}
       {uploadCategory && currentRoom && (

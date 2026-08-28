@@ -65,31 +65,31 @@ export const RoomDashboardView: React.FC<RoomDashboardViewProps> = ({
   );
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-8">
+    <div className="p-3.5 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-5 sm:space-y-8">
       {/* Expired Room Alert Banner (Case C) */}
       {dday.isExpired && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 shrink-0">
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 shrink-0 mt-0.5 sm:mt-0">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
               <p className="text-xs font-bold">마감 기한이 종료된 과제 방입니다</p>
-              <p className="text-[11px] text-amber-800 mt-0.5">
+              <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
                 과제가 마감되어 파일 업로드 및 롤백이 제한되며, 기존 파일 다운로드 및 버전 기록 조회만 가능합니다.
               </p>
             </div>
           </div>
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-900 whitespace-nowrap">
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-900 whitespace-nowrap self-start sm:self-center">
             읽기 전용 모드
           </span>
         </div>
       )}
 
       {/* Top Project Banner (Matching Image 5) */}
-      <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200/90 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="bg-white rounded-3xl p-5 sm:p-6 md:p-8 border border-slate-200/90 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+        <div className="space-y-2.5 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span
               className={`text-xs font-black px-3 py-1 rounded-full ${
                 dday.isExpired
@@ -111,34 +111,34 @@ export const RoomDashboardView: React.FC<RoomDashboardViewProps> = ({
 
             <button
               onClick={onOpenTeamModal}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-0.5 rounded-full transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-0.5 rounded-full transition-colors min-h-[28px]"
             >
               <Users className="w-3.5 h-3.5 text-slate-400" />
               <span>조원 {room.members.length}명 참여중</span>
             </button>
           </div>
 
-          <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight break-words">
             {room.title}
           </h1>
 
-          <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed break-words">
             {room.description || '학교 조별과제 파일 아카이빙 & 최신 버전 동기화 스페이스'}
           </p>
 
-          <div className="flex items-center gap-4 text-xs text-slate-400 font-medium pt-1">
+          <div className="flex items-center gap-4 text-xs text-slate-400 font-medium pt-0.5">
             <span className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               마감일: {formatKoreanDateTime(room.deadline)}
             </span>
           </div>
         </div>
 
         {/* Quick Share Actions */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 self-start lg:self-center">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 self-stretch lg:self-center">
           <button
             onClick={onCopyRoomLink}
-            className="flex-1 sm:flex-initial px-4 py-2.5 bg-slate-100 hover:bg-slate-200/90 text-slate-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs active:scale-[0.98]"
+            className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200/90 text-slate-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs active:scale-[0.98] min-h-[44px]"
             title="과제 방 초대 링크 복사"
           >
             <Copy className="w-4 h-4 text-slate-600" />
@@ -147,7 +147,7 @@ export const RoomDashboardView: React.FC<RoomDashboardViewProps> = ({
 
           <button
             onClick={onOpenKakaoShareModal}
-            className="flex-1 sm:flex-initial px-4 py-2.5 bg-[#FEE500] hover:bg-[#FDD835] text-[#3C1E1E] rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-[0.98]"
+            className="px-4 py-2.5 bg-[#FEE500] hover:bg-[#FDD835] text-[#3C1E1E] rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-[0.98] min-h-[44px]"
             title="카카오톡으로 팀원 초대하기"
           >
             <Share2 className="w-4 h-4 text-[#3C1E1E]" />

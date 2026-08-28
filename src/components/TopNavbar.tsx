@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Search, X, FolderKanban, Shield, Users, Clock, Check, ChevronRight } from 'lucide-react';
+import { Search, X, FolderKanban, Shield, Users, Clock, Check, ChevronRight, Menu, Layers } from 'lucide-react';
 import { Room, CategoryData } from '../types';
 import { calculateDDay } from '../utils/date';
 
@@ -12,6 +12,7 @@ interface TopNavbarProps {
   onOpenKakaoShareModal?: () => void;
   onCopyRoomLink?: () => void;
   onOpenTeamModal: () => void;
+  onOpenMobileMenu?: () => void;
   rooms?: Room[];
   currentClientId?: string;
   registeredRooms?: Record<string, string>;
@@ -27,6 +28,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   isHost,
   onNavigateToProjects,
   onOpenTeamModal,
+  onOpenMobileMenu,
   rooms = [],
   currentClientId = '',
   registeredRooms = {},
@@ -36,6 +38,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   showSearchBar = true,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileSearchActive, setIsMobileSearchActive] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
   // Filter rooms that the user created or joined
@@ -90,24 +93,50 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       onSelectRoom(roomId);
     }
     setIsDropdownOpen(false);
+    setIsMobileSearchActive(false);
     if (onSearchChange) {
       onSearchChange('');
     }
   };
 
   return (
-    <header className="h-16 border-b border-slate-200/80 bg-white/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30">
-      {/* Left section: Breadcrumb & Search */}
-      <div className="flex items-center gap-6">
+    <header className="h-16 border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+      {/* Left section: Hamburger (Mobile) + Breadcrumb & Search */}
+      <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0 mr-2">
+        {/* Mobile Hamburger Menu button */}
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="md:hidden p-2 -ml-1 text-slate-700 hover:text-teal-900 rounded-xl hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors"
+            aria-label="전체 메뉴 열기"
+          >
+            <Menu className="w-6 h-6 text-slate-800" />
+          </button>
+        )}
+
+        {/* Brand / Room title on mobile */}
+        <div className="md:hidden flex items-center gap-2 min-w-0">
+          <button
+            onClick={onNavigateToProjects}
+            className="font-bold text-slate-900 text-sm truncate max-w-[130px] sm:max-w-[200px] text-left"
+          >
+            {currentRoom ? currentRoom.title : 'TeamFinalShare'}
+          </button>
+        </div>
+
+        {/* Desktop Breadcrumb button */}
         <button
           onClick={onNavigateToProjects}
-          className="text-sm font-semibold text-slate-700 hover:text-teal-800 transition-colors pb-1 border-b-2 border-transparent hover:border-teal-700"
+          className="hidden md:inline-flex items-center gap-1 text-sm font-semibold text-slate-700 hover:text-teal-800 transition-colors pb-0.5 border-b-2 border-transparent hover:border-teal-700 shrink-0"
         >
-          My Projects
+          <Layers className="w-4 h-4 text-teal-700" />
+          <span>My Projects</span>
         </button>
 
+        {/* Search Bar (Responsive) */}
         {showSearchBar && onSearchChange && (
-          <div ref={searchContainerRef} className="relative w-64 md:w-80">
+          <div ref={searchContainerRef} className="relative flex-1 max-w-xs md:max-w-sm ml-auto md:ml-2">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -126,8 +155,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   setIsDropdownOpen(false);
                 }
               }}
-              placeholder="과제 방 검색 (제목, 설명, 조원)..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-8 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all"
+              placeholder="과제 방 검색..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-8 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all min-h-[38px]"
             />
             {searchQuery && (
               <button
@@ -136,7 +165,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   onSearchChange('');
                   setIsDropdownOpen(false);
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200 transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-200 transition-colors min-h-[28px] min-w-[28px] flex items-center justify-center"
                 title="검색어 지우기"
               >
                 <X className="w-3.5 h-3.5" />
@@ -145,7 +174,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
             {/* Search Results Dropdown (Max 10 Items) */}
             {isDropdownOpen && searchQuery.trim() !== '' && (
-              <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden text-left min-w-[320px] md:min-w-[380px] max-w-lg">
+              <div className="absolute top-full left-0 right-0 sm:right-auto mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden text-left w-full sm:min-w-[340px] md:min-w-[380px] max-w-lg">
                 <div className="px-3.5 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
                   <span>과제 방 검색 결과</span>
                   <span className="text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded font-bold">
@@ -165,7 +194,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           key={room.id}
                           type="button"
                           onClick={() => handleSelectRoom(room.id)}
-                          className={`w-full text-left p-3 flex items-start gap-3 transition-colors group ${
+                          className={`w-full text-left p-3 flex items-start gap-2.5 transition-colors group ${
                             isCurrent
                               ? 'bg-teal-50/70 hover:bg-teal-50'
                               : 'hover:bg-slate-50'
@@ -199,7 +228,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                               </p>
                             )}
 
-                            <div className="flex items-center gap-2 text-[10px] text-slate-500 flex-wrap">
+                            <div className="flex items-center gap-1.5 text-[10px] text-slate-500 flex-wrap">
                               {/* Role badge */}
                               {isHostOfRoom ? (
                                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-amber-50 text-amber-800 border border-amber-200/60 rounded font-semibold">
@@ -207,7 +236,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded">
-                                  조원 참여
+                                  조원
                                 </span>
                               )}
 
@@ -255,21 +284,22 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         )}
       </div>
 
-      {/* Right section: Action buttons and User Profile */}
-      <div className="flex items-center gap-3">
+      {/* Right section: User Profile */}
+      <div className="flex items-center gap-2 shrink-0">
         {/* User Identity Chip */}
         <button
           onClick={onOpenTeamModal}
-          className="flex items-center gap-2 p-1.5 pr-2.5 rounded-xl hover:bg-slate-100 transition-colors border border-transparent hover:border-slate-200 text-left"
+          className="flex items-center gap-2 p-1.5 sm:pr-2.5 rounded-xl hover:bg-slate-100 transition-colors border border-transparent hover:border-slate-200 text-left min-h-[44px]"
           title="내 프로필 및 닉네임 수정"
+          aria-label="내 닉네임 및 팀원 보기"
         >
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-700 to-emerald-500 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-teal-700 to-emerald-500 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
             {currentNickname ? currentNickname.slice(0, 1) : '나'}
           </div>
-          <div className="hidden md:flex flex-col min-w-0">
+          <div className="hidden sm:flex flex-col min-w-0">
             <div className="flex items-center gap-1">
-              <span className="text-xs font-bold text-slate-800 truncate max-w-[90px]">
-                {currentNickname}
+              <span className="text-xs font-bold text-slate-800 truncate max-w-[80px] md:max-w-[100px]">
+                {currentNickname || '닉네임 미설정'}
               </span>
               {isHost && (
                 <span className="text-[10px] px-1 py-0.2 bg-teal-800 text-white font-bold rounded">
@@ -284,4 +314,5 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     </header>
   );
 };
+
 

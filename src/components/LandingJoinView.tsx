@@ -38,16 +38,16 @@ export const LandingJoinView: React.FC<LandingJoinViewProps> = ({
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-slate-100 flex flex-col justify-between p-6">
       {/* Brand Header */}
-      <header className="max-w-6xl mx-auto w-full flex items-center justify-between py-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-teal-900 text-white flex items-center justify-center font-bold shadow-md shadow-teal-950/20">
-            <Layers className="w-5 h-5 text-teal-300" />
+      <header className="max-w-6xl mx-auto w-full flex items-center justify-between py-3 sm:py-4">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-900 text-white flex items-center justify-center font-bold shadow-md shadow-teal-950/20 shrink-0">
+            <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-teal-300" />
           </div>
           <div>
-            <span className="font-extrabold text-slate-900 text-lg tracking-tight">
-              SyncTeam
+            <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight block">
+              TeamFinalShare
             </span>
-            <span className="text-[11px] block text-teal-800 font-bold -mt-1 tracking-wider uppercase">
+            <span className="text-[10px] sm:text-[11px] block text-teal-800 font-bold -mt-0.5 tracking-wider uppercase">
               Academic Workspace
             </span>
           </div>
@@ -55,18 +55,18 @@ export const LandingJoinView: React.FC<LandingJoinViewProps> = ({
 
         <button
           onClick={onGoToProjects}
-          className="text-xs font-semibold text-slate-600 hover:text-teal-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-white/80 hover:bg-white transition-all shadow-2xs"
+          className="text-xs font-semibold text-slate-600 hover:text-teal-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-white/80 hover:bg-white transition-all shadow-2xs min-h-[36px] flex items-center"
         >
           내 과제 방 목록 →
         </button>
       </header>
 
       {/* Center Content */}
-      <main className="max-w-md w-full mx-auto my-auto py-8">
+      <main className="max-w-md w-full mx-auto my-auto py-4 sm:py-8">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-xl shadow-slate-200/50"
+          className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xl shadow-slate-200/50"
         >
           {targetRoom ? (
             /* Case A: Invited to a specific room */
@@ -81,18 +81,18 @@ export const LandingJoinView: React.FC<LandingJoinViewProps> = ({
                 </span>
               </div>
 
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight mb-1">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mb-1 break-words">
                 {targetRoom.title}
               </h2>
-              <p className="text-xs text-slate-600 mb-6 leading-relaxed">
+              <p className="text-xs text-slate-600 mb-5 leading-relaxed break-words">
                 {targetRoom.description || '학교 조별과제 파일 아카이빙 & 실시간 버전 동기화 스페이스'}
               </p>
 
-              <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-100 mb-6">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-teal-50/70 border border-teal-100 mb-5">
                 <p className="text-xs font-bold text-teal-950 mb-1">
                   '{targetRoom.title}'에 참여합니다.
                 </p>
-                <p className="text-[11px] text-teal-800">
+                <p className="text-[11px] text-teal-800 leading-relaxed">
                   회원가입 없이 사용할 이름(닉네임)만 입력하면 즉시 입장할 수 있습니다.
                 </p>
               </div>
@@ -118,14 +118,14 @@ export const LandingJoinView: React.FC<LandingJoinViewProps> = ({
                       setError(null);
                     }}
                     placeholder="예: 홍길동 (최대 10자)"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all min-h-[44px]"
                     autoFocus
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-3.5 px-4 bg-[#065f46] hover:bg-[#044e3d] active:scale-[0.98] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-950/20 transition-all"
+                  className="w-full py-3.5 px-4 bg-[#065f46] hover:bg-[#044e3d] active:scale-[0.98] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-950/20 transition-all min-h-[48px]"
                 >
                   <span>과제 방 입장하기</span>
                   <ArrowRight className="w-4 h-4 text-emerald-300" />
@@ -140,7 +140,7 @@ export const LandingJoinView: React.FC<LandingJoinViewProps> = ({
               </div>
 
               <h2 className="text-2xl font-black text-slate-900 tracking-tight mb-2">
-                SyncTeam
+                TeamFinalShare
               </h2>
               <p className="text-xs text-slate-600 mb-6 leading-relaxed">
                 단톡방 파일 만료 걱정 없는 학교 조별과제 아카이빙 & 협업 스페이스
@@ -149,14 +149,14 @@ export const LandingJoinView: React.FC<LandingJoinViewProps> = ({
               <div className="space-y-3">
                 <button
                   onClick={onOpenCreateModal}
-                  className="w-full py-3.5 px-4 bg-[#065f46] hover:bg-[#044e3d] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-950/20 transition-all active:scale-[0.98]"
+                  className="w-full py-3.5 px-4 bg-[#065f46] hover:bg-[#044e3d] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-950/20 transition-all active:scale-[0.98] min-h-[48px]"
                 >
                   <span>+ 새 과제 방 만들기</span>
                 </button>
 
                 <button
                   onClick={onGoToProjects}
-                  className="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-all"
+                  className="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-all min-h-[44px]"
                 >
                   내 과제 목록 바로가기
                 </button>
