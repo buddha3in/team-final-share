@@ -1,0 +1,8 @@
+{
+  "name": "Remix 찐최종.zip",
+  "description": "학교 조별과제 파일 아카이빙 \u0026 협업 스페이스 (무로그인 즉시 참여, 3종 핵심 파일 버전 관리, 원클릭 롤백, D-Day 타이머)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
