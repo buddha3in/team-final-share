@@ -59,7 +59,7 @@ export function getUserSession(): UserSession {
   // Create new user session
   const newSession: UserSession = {
     clientId: generateUUID(),
-    defaultNickname: '김민수',
+    defaultNickname: '',
     registeredRooms: {},
     activeRoomId: null,
   };
