@@ -10,7 +10,7 @@ interface CreateRoomModalProps {
     description: string;
     deadlineIso: string;
     creatorNickname: string;
-  }) => void;
+  }) => Promise<void> | void;
 }
 
 export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
@@ -32,9 +32,12 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
     initialNickname.includes('(방장)') ? initialNickname : `${initialNickname} (방장)`
   );
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     if (!title.trim()) {
       setError('과제명을 입력해주세요.');
       return;
@@ -48,14 +51,33 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
       return;
     }
 
-    const deadlineIso = new Date(`${dateStr}T${timeStr || '23:59'}:00`).toISOString();
+    const deadlineDate = new Date(`${dateStr}T${timeStr || '23:59'}:00`);
+    if (isNaN(deadlineDate.getTime())) {
+      setError('올바른 마감 일시를 선택해주세요.');
+      return;
+    }
+    if (deadlineDate.getTime() <= Date.now()) {
+      setError('마감일은 현재 이후 시점으로 설정해야 합니다.');
+      return;
+    }
 
-    onCreate({
-      title: title.trim(),
-      description: description.trim(),
-      deadlineIso,
-      creatorNickname: nickname.trim(),
-    });
+    const deadlineIso = deadlineDate.toISOString();
+
+    try {
+      setIsSubmitting(true);
+      setError(null);
+      await onCreate({
+        title: title.trim(),
+        description: description.trim(),
+        deadlineIso,
+        creatorNickname: nickname.trim(),
+      });
+      // Close modal on success
+      onClose();
+    } catch (err: any) {
+      setError(err?.message || '과제 방 생성 중 오류가 발생했습니다.');
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -174,17 +196,28 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors disabled:opacity-50"
             >
               취소
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-[#065f46] hover:bg-[#044e3d] text-white rounded-xl font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-[0.98]"
+              disabled={isSubmitting}
+              className="px-5 py-2.5 bg-[#065f46] hover:bg-[#044e3d] text-white rounded-xl font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-[0.98] disabled:opacity-75 disabled:cursor-not-allowed"
             >
-              <Plus className="w-4 h-4 text-emerald-300" />
-              <span>과제 방 만들기</span>
+              {isSubmitting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                  <span>생성 중...</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4 text-emerald-300" />
+                  <span>과제 방 만들기</span>
+                </>
+              )}
             </button>
           </div>
         </form>

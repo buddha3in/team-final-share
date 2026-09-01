@@ -6,8 +6,13 @@ import firebaseConfig from '../../firebase-applet-config.json';
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 // Initialize Firestore
-export const db = initializeFirestore(app, {
-  ignoreUndefinedProperties: true,
-}, (firebaseConfig as any).firestoreDatabaseId || undefined);
+const databaseId = (firebaseConfig as any).firestoreDatabaseId;
+export const db = initializeFirestore(
+  app,
+  {
+    ignoreUndefinedProperties: true,
+  },
+  databaseId && databaseId !== '(default)' ? databaseId : undefined
+);
 
 export { app };

@@ -22,6 +22,7 @@ import {
 } from './utils/storage';
 import { getPublicShareUrl } from './utils/url';
 import { copyToClipboard } from './utils/clipboard';
+import { calculateDDay } from './utils/date';
 import { Sidebar } from './components/Sidebar';
 import { TopNavbar } from './components/TopNavbar';
 import { RoomDashboardView } from './components/RoomDashboardView';
@@ -100,9 +101,29 @@ export default function App() {
         }
       }
 
+      // Case D & Default entry routing when accessing base URL:
+      // Check if user is a host of rooms
+      const hostRooms = allRooms.filter((r) => r.hostClientId === userSess.clientId);
+      const isHost = hostRooms.length > 0;
+      const activeHostRooms = hostRooms.filter((r) => !calculateDDay(r.deadline).isExpired);
+
+      if (isHost && activeHostRooms.length === 0) {
+        // [Case D] 방장인데 진행 중인 방이 없을 때 (생성한 모든 방이 마감됨) -> [과제 방 관리] 화면으로 자동 분기
+        setActiveTab('all-rooms');
+        if (hostRooms.length > 0) {
+          setActiveRoomId(hostRooms[0].id);
+        }
+        return;
+      }
+
       // Default selection if none active
       setActiveRoomId((prev) => {
         if (prev && allRooms.some((r) => r.id === prev)) return prev;
+        if (activeHostRooms.length > 0) {
+          const matchedActive = activeHostRooms.find((r) => r.id === userSess.activeRoomId);
+          if (matchedActive) return matchedActive.id;
+          return activeHostRooms[0].id;
+        }
         if (userSess.activeRoomId && allRooms.some((r) => r.id === userSess.activeRoomId)) {
           return userSess.activeRoomId;
         }
@@ -149,14 +170,33 @@ export default function App() {
         data.deadlineIso,
         data.creatorNickname
       );
-      setSession(getUserSession());
+      
+      // Update local rooms state immediately so currentRoom is immediately available
+      setRooms((prev) => {
+        const existingIdx = prev.findIndex((r) => r.id === newRoom.id);
+        if (existingIdx >= 0) {
+          const updated = [...prev];
+          updated[existingIdx] = newRoom;
+          return updated;
+        }
+        return [newRoom, ...prev];
+      });
+
+      const updatedSess = getUserSession();
+      updatedSess.activeRoomId = newRoom.id;
+      saveUserSession(updatedSess);
+      setSession(updatedSess);
+
       setActiveRoomId(newRoom.id);
       setActiveTab('dashboard');
       setShowCreateModal(false);
       setShowLandingJoin(false);
-      addToast('과제 방 개설 완료', `'${newRoom.title}' 과제 방이 Firestore에 생성되었습니다.`, 'success');
+      setIsMobileMenuOpen(false);
+      
+      addToast('과제 방 개설 완료', `'${newRoom.title}' 과제 방이 생성되었습니다. 대시보드로 이동합니다.`, 'success');
     } catch (err: any) {
       addToast('방 개설 실패', err.message || '과제 방 생성 중 오류가 발생했습니다.', 'error');
+      throw err;
     }
   };
 

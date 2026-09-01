@@ -15,12 +15,73 @@ import { formatBytes } from './date';
 const STORAGE_KEY_SESSION = 'syncteam_user_session_v1';
 const STORAGE_KEY_ACTIVE_ROOM = 'syncteam_active_room_id';
 
-// Clean up legacy localStorage rooms data immediately to prevent stale state
-try {
-  localStorage.removeItem('syncteam_rooms_v1');
-  localStorage.removeItem('syncteam_rooms');
-} catch (e) {
-  // ignore storage errors in restricted contexts
+// Known localStorage keys that may contain legacy room data
+const LEGACY_STORAGE_KEYS = [
+  'syncteam_rooms_v1',
+  'syncteam_rooms',
+  'rooms',
+  'saved_rooms',
+  'syncteam_backup_rooms',
+  'team_rooms',
+  'syncteam_local_data',
+];
+
+/**
+ * Migrates any legacy room data stored in LocalStorage into the new Firebase Firestore.
+ * Automatically called on app initialization.
+ */
+export async function migrateLocalStorageToFirestore(): Promise<{ migratedCount: number }> {
+  let migratedCount = 0;
+  try {
+    const discoveredRooms: Room[] = [];
+
+    for (const key of LEGACY_STORAGE_KEYS) {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (item && item.id && item.title && !discoveredRooms.some((r) => r.id === item.id)) {
+              discoveredRooms.push(item as Room);
+            }
+          }
+        } else if (parsed && parsed.id && parsed.title) {
+          if (!discoveredRooms.some((r) => r.id === parsed.id)) {
+            discoveredRooms.push(parsed as Room);
+          }
+        }
+      } catch (err) {
+        console.warn(`[Migration] Failed to parse key ${key}:`, err);
+      }
+    }
+
+    if (discoveredRooms.length > 0) {
+      console.log(`[Migration] Discovered ${discoveredRooms.length} room(s) in LocalStorage. Uploading to Firestore...`);
+      const batch = writeBatch(db);
+      for (const room of discoveredRooms) {
+        const roomRef = doc(db, 'rooms', room.id);
+        batch.set(roomRef, room, { merge: true });
+        migratedCount++;
+      }
+      await batch.commit();
+      console.log(`[Migration] Successfully transferred ${migratedCount} room(s) to Firebase Firestore!`);
+
+      // Clean up legacy keys after successful migration to prevent redundant uploads
+      for (const key of LEGACY_STORAGE_KEYS) {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          // ignore
+        }
+      }
+    }
+  } catch (error) {
+    console.error('[Migration] Error migrating LocalStorage data to Firestore:', error);
+  }
+
+  return { migratedCount };
 }
 
 // Max file size: 50MB
@@ -456,6 +517,10 @@ export async function createNewRoom(
     nick = creatorNickname || '익명 조장';
   }
 
+  if (new Date(deadline).getTime() <= Date.now()) {
+    throw new Error('마감일은 현재 이후 시점으로 설정해야 합니다.');
+  }
+
   const session = getUserSession();
   const newRoomId = 'room-' + Math.random().toString(36).substring(2, 9);
   const now = new Date().toISOString();
@@ -810,8 +875,20 @@ export function downloadFileVersion(version: FileVersion, categoryTitle?: string
 export function subscribeToRooms(onUpdate: (rooms: Room[]) => void): () => void {
   const roomsCol = collection(db, 'rooms');
 
+  // Trigger migration of any existing LocalStorage data into the Firestore collection
+  migrateLocalStorageToFirestore().catch((err) => {
+    console.warn('[Firestore] LocalStorage migration caught an issue:', err);
+  });
+
   const unsubscribe = onSnapshot(roomsCol, async (snapshot) => {
     if (snapshot.empty) {
+      // If collection is empty, check if LocalStorage has any data to migrate first
+      const migrationRes = await migrateLocalStorageToFirestore();
+      if (migrationRes.migratedCount > 0) {
+        // Migration will trigger snapshot update automatically
+        return;
+      }
+
       // Seed default initial rooms to Firestore only if DB is completely empty
       const session = getUserSession();
       const initialRooms = createInitialSeedRooms(session.clientId);

@@ -93,7 +93,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Primary Action Button */}
         <button
           onClick={() => handleItemClick(onOpenCreateRoomModal)}
-          className="w-full py-2.5 px-4 bg-[#065f46] hover:bg-[#044e3d] active:scale-[0.98] text-white font-bold text-[16px] leading-[22px] rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-emerald-950/15 transition-all min-h-[44px]"
+          className="w-full py-2.5 px-4 bg-[#065f46] hover:bg-[#044e3d] active:scale-[0.98] text-white font-bold text-[14px] leading-[20px] rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-emerald-950/15 transition-all min-h-[44px]"
         >
           <Plus className="w-4 h-4 text-emerald-300" />
           <span>새 과제 방 만들기</span>
