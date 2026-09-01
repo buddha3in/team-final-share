@@ -51,13 +51,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="flex items-center gap-3 cursor-pointer min-w-0 flex-1" 
             onClick={() => handleItemClick(() => onSelectTab('all-rooms'))}
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-800 to-emerald-950 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-teal-900/10 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#4B5563] text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
               {currentRoom ? (
                 <span className="tracking-tight uppercase">
                   {currentRoom.title.slice(0, 2)}
                 </span>
               ) : (
-                <Layers className="w-5 h-5 text-teal-300" />
+                <Layers className="w-5 h-5 text-slate-400" />
               )}
             </div>
             <div className="flex-1 min-w-0">
